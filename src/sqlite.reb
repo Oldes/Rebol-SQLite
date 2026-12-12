@@ -25,6 +25,8 @@ REBOL [
 ;; branch only, but the structs below need the sqlite types in BOTH build
 ;; modes, and `$c-header` is emitted after that #ifdef/#else block.
 ;c-include: []
+c-prefix: Sqlite
+c-quit:   Sqlite_Quit
 
 ;; Extra declarations the generated header must carry.
 c-header: {

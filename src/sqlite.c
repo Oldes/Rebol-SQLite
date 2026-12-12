@@ -16,17 +16,14 @@
 // command when the module body evaluates - not from the entry points, so
 // that `Options: [delay]` can postpone it until the module is imported.
 //
+// The entry points themselves (RX_Init, RX_Quit, RX_Abi, RX_Call of the
+// library build, OS_Init_Ext_Sqlite of the embedded one) are generated into
+// gen-sqlite.c. The library's RX_Quit calls Sqlite_Quit() - see `c-quit:` in
+// the specification.
+//
 
 #include "gen-sqlite.h"
 #include "sqlite.h"
-
-#ifdef REB_EXT
-// Standalone builds are their own binary and must supply the storage.
-// Embedded builds use host-lib.c's definition, declared extern by reb-lib.h.
-RL_LIB *RL;
-#endif
-
-static char *init_block = SQLITE_EXT_INIT_CODE;
 
 // Symbols of the registered SQLite handle types. Declared in the generated
 // header (from the spec's `c-header:`), defined here.
@@ -46,7 +43,7 @@ char error_buffer[255];
 // specification.
 //
 // Returns plain TRUE/FALSE, NOT an RXR_* code: RXR_FALSE is 3, which is
-// truthy in C. The generated handler maps the result onto RXR_TRUE/RXR_FALSE.
+// truthy in C. The generated handler raises an error on FALSE, so the import fails.
 int Sqlite_Init(void) {
 	REBHSP spec;
 
@@ -55,54 +52,26 @@ int Sqlite_Init(void) {
 	spec.free     = SQLiteDBHandle_free;
 	spec.get_path = SQLiteDB_get_path;
 	spec.set_path = SQLiteDB_set_path;
-	Handle_SQLiteDB = RL_REGISTER_HANDLE_SPEC((REBYTE*)"sqlite-db", &spec);
+	Handle_SQLiteDB = RL_REGISTER_HANDLE_SPEC((REBYTE*)"sqlite-db", &spec, sizeof(spec));
+	if (!IS_HANDLE_REGISTERED(Handle_SQLiteDB)) return FALSE;
 
 	CLEARS(&spec);
 	spec.size     = sizeof(SQLITE_STMT);
 	spec.free     = SQLiteSTMTHandle_free;
 	spec.get_path = SQLiteSTMT_get_path;
 	// no settable fields on a statement
-	Handle_SQLiteSTMT = RL_REGISTER_HANDLE_SPEC((REBYTE*)"sqlite-stmt", &spec);
+	Handle_SQLiteSTMT = RL_REGISTER_HANDLE_SPEC((REBYTE*)"sqlite-stmt", &spec, sizeof(spec));
+	if (!IS_HANDLE_REGISTERED(Handle_SQLiteSTMT)) return FALSE;
 	sqlite3_initialize();
 	return TRUE;
 }
 
 
-#ifdef REB_EXT
 
-/***********************************************************************
-**  Standalone extension library
-***********************************************************************/
-
-RXIEXT const char *RX_Init(int opts, RL_LIB *lib) {
-	REBYTE ver[8];
-	RL = lib;
-	RL_VERSION(ver);
-
-	if (MIN_REBOL_VERSION > VERSION(ver[1], ver[2], ver[3])) return 0;
-	if (!CHECK_STRUCT_ALIGN) {
-		trace("CHECK_STRUCT_ALIGN failed!");
-		return 0;
-	}
-	return init_block;
-}
-
-RXIEXT int RX_Quit(int opts) {
+// Called from the generated RX_Quit of the library build (`c-quit:` in the
+// specification) - an embedded extension is never quit. Returns 0 when done.
+int Sqlite_Quit(void) {
 	debug_print("SQLite extension shutdown.\n", NULL);
 	sqlite3_shutdown();
 	return 0;
 }
-
-// Reports the RL_API ABI this was built against, so `load-extension`
-// can refuse an incompatible host. An absent symbol means ABI 0.
-RXIEXT int RX_Abi(void) {
-	return RL_ABI_VERSION;
-}
-
-// Resolved by name, so the spelling is fixed. The bounds-checked
-// dispatcher is generated into gen-sqlite.c.
-RXIEXT int RX_Call(int cmd, RXIFRM *frm, void *ctx) {
-	return Sqlite_RX_Call(cmd, frm, ctx);
-}
-
-#endif
