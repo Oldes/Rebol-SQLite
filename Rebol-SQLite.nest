@@ -6,7 +6,7 @@
 ;github: @sqlite-vec
 
 compiler: clang
-version: 3.54.1
+version: 3.55.0
 
 ;define: USE_TRACES
 
@@ -75,17 +75,17 @@ r3-extension: [
 
 eggs: [
 	"Rebol sqlite extension: x86" [
-		name: %sqlite-x86
+		name: %sqlite-x86.rebx
 		:r3-extension
 		:target-x86
 	]
 	"Rebol sqlite extension: x64" [
-		name: %sqlite-x64
+		name: %sqlite-x64.rebx
 		:r3-extension
 		:target-x64
 	]
 	"Rebol sqlite extension: arm64" [
-		name: %sqlite-arm64
+		name: %sqlite-arm64.rebx
 		:r3-extension
 		:target-arm64
 	]
