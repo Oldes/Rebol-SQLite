@@ -503,16 +503,9 @@ group "Releasing handles"
 	recycle
 	gc-ok
 ]
-;; On Windows an open database cannot be deleted, so a leaked connection shows
-;; up here. On POSIX an open file can be unlinked, so there the value of this
-;; section is the crash-free recycle above.
 --test-- "the released database file can be removed" [
-	either system/platform = 'Windows [
-		error? try [delete %test-gc.db]
-	][
-		attempt [delete %test-gc.db]
-		not exists? %test-gc.db
-	]
+	attempt [delete %test-gc.db]
+	not exists? %test-gc.db
 ]
 
 --test-- "close releases the connection" [
