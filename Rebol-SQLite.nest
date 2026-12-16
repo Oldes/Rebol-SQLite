@@ -6,7 +6,7 @@
 ;github: @sqlite-vec
 
 compiler: clang
-version: 3.51.2
+version: 3.55.0
 
 ;define: USE_TRACES
 
@@ -44,27 +44,13 @@ target-arm64: [
 ]
 
 r3-extension: [
-	clean: %src/sqlite-rebol-extension.c
+	clean: %src/sqlite.c
 	files: only [
 		%sqlite/sqlite3.c
 		%sqlite/sqlite-vec.c
-		%src/sqlite-rebol-extension.c
-		%src/sqlite-commands-table.c
-		%src/sqlite-command.c
-		%src/sqlite-command-info.c
-		%src/sqlite-command-open.c
-		%src/sqlite-command-close.c
-		%src/sqlite-command-eval.c
-		%src/sqlite-command-exec.c
-		%src/sqlite-command-finalize.c
-		%src/sqlite-command-prepare.c
-		%src/sqlite-command-reset.c
-		%src/sqlite-command-step.c
-		%src/sqlite-command-trace.c
-		%src/sqlite-command-columns.c
-		%src/sqlite-command-initialize.c
-		%src/sqlite-command-shutdown.c
-		%src/sqlite-command-last-insert-id.c
+		%src/sqlite.c
+		%src/sqlite-commands.c
+		%src/gen-sqlite.c
 	]
 	include: [
 		%src/
@@ -78,22 +64,28 @@ r3-extension: [
 		cflags: [-fPIC -pthread ]
 		;libraries: [%pthread]
 	]
-	do %src/sqlite-rebol-extension.r3 
+	define: REB_EXT
+
+	;- generate the extension header and command table ---------------
+	;; Produces %src/gen-sqlite.h and %src/gen-sqlite.c from the
+	;; declarative specification. The args must be a block - the generator
+	;; reads the spec path as `first system/script/args`.
+	do %make-extension.r3 [%src/sqlite.reb --readme]
 ]
 
 eggs: [
 	"Rebol sqlite extension: x86" [
-		name: %sqlite-x86
+		name: %sqlite-x86.rebx
 		:r3-extension
 		:target-x86
 	]
 	"Rebol sqlite extension: x64" [
-		name: %sqlite-x64
+		name: %sqlite-x64.rebx
 		:r3-extension
 		:target-x64
 	]
 	"Rebol sqlite extension: arm64" [
-		name: %sqlite-arm64
+		name: %sqlite-arm64.rebx
 		:r3-extension
 		:target-arm64
 	]

@@ -7,29 +7,29 @@
 #include "sqlite3.h"
 #endif
 
-#ifdef __FreeBSD__
-#include <sys/types.h>
-#endif
-
 #ifdef SQLITE_VEC_STATIC
-  #define SQLITE_VEC_API
+  #if defined(__GNUC__) && !defined(_WIN32)
+    #define SQLITE_VEC_API __attribute__((visibility("default")))
+  #else
+    #define SQLITE_VEC_API
+  #endif
 #else
   #ifdef _WIN32
     #define SQLITE_VEC_API __declspec(dllexport)
   #else
-    #define SQLITE_VEC_API
+    #define SQLITE_VEC_API __attribute__((visibility("default")))
   #endif
 #endif
 
-#define SQLITE_VEC_VERSION "v0.1.7-alpha10"
+#define SQLITE_VEC_VERSION "v0.2.9-alpha"
 // TODO rm
-#define SQLITE_VEC_DATE "2026-02-23T10:32:00Z+0000"
-#define SQLITE_VEC_SOURCE "c4da94723254f6363ed6f7b841019806fa807bbf"
+#define SQLITE_VEC_DATE "2026-11-09T11:11:06Z+1100"
+#define SQLITE_VEC_SOURCE "a66f28f97a9863c17e69e2611af80ddc7fedc2c4"
 
 
 #define SQLITE_VEC_VERSION_MAJOR 0
-#define SQLITE_VEC_VERSION_MINOR 1
-#define SQLITE_VEC_VERSION_PATCH 7
+#define SQLITE_VEC_VERSION_MINOR 2
+#define SQLITE_VEC_VERSION_PATCH 9
 
 #ifdef __cplusplus
 extern "C" {
